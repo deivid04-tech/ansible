@@ -1,0 +1,49 @@
+---
+- name: Configuración automática de servidores Ubuntu
+  hosts: servidores
+  become: yes
+  
+  tasks:
+    - name: Actualizar paquetes de APT
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      
+    - name: Crear usuario itla
+      user:
+        name: itla
+        state: present
+        shell: /bin/bash
+        create_home: yes
+    
+    - name: Crear carpeta app
+      file:
+        path: /home/itla/app
+        state: directory
+        owner: itla
+        group: itla
+        mode: '0755'
+    
+    - name: Crear archivo hola.txt en la carpeta app
+      copy:
+        content: "Hola desde {{ inventory_hostname }}\n"
+        dest: /home/itla/app/hola.txt
+        owner: itla
+        group: itla
+        mode: '0644'
+    
+    - name: Instalar cowsay
+      apt:
+        name: cowsay
+        state: present
+        update_cache: yes
+    
+    - name: Instalar htop
+      apt:
+        name: htop
+        state: present
+        update_cache: yes
+    
+    - name: Mostrar mensaje de éxito
+      debug:
+        msg: "Configuración completada en {{ inventory_hostname }}"
